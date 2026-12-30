@@ -1,2 +1,25 @@
-# lexicon
-Lexicon — Offline-first Literary Dictionary, Emotion Ladders &amp; Vocabulary Trainer
+# Lexicon
+
+An offline-first literary dictionary, Emotion Ladders studio and vocabulary trainer, with 1,749 words and quotations from classic literature.
+
+**Open the app:** https://av1399.github.io/lexicon/
+
+Current version: **1.2**
+
+## Features
+
+- **Dictionary:** search by word, synonym or meaning, with pronunciation and literary examples
+- **Emotion Ladders:** compare mood words from faint (1) to extreme (5)
+- **Reverse Lookup:** find a word by theme, tone, register, difficulty or intensity
+- **Quiz Trainer:** definition, intensity, and tone and register quizzes with spaced reviews
+- **Offline use:** install it from your browser; progress stays on your device and can be backed up as JSON
+
+## What's new in 1.2
+
+- Search ranks synonyms and meanings above loose spelling matches
+- Reviews are spaced 1, 3, 7 and 21 days apart, with a "Due for Review Only" queue
+- Close synonyms no longer appear as wrong answers, and ordering questions score each word separately
+- The Dickens filter finds all 715 words with a Dickens quotation
+- Invalid backups are rejected, and importing asks before replacing progress
+- The browser's Back button moves between sections, and reloading keeps your place
+- Fixed doubled quotation marks and a word card that stuck on "No matching words"
