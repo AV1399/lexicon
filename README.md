@@ -4,6 +4,8 @@ An offline-first literary dictionary, Emotion Ladders studio and vocabulary trai
 
 **Open the app:** https://av1399.github.io/lexicon/
 
+**Download for Android (7.0 or later):** [Lexicon-v1.2.apk](https://av1399.github.io/lexicon/download/Lexicon-v1.2.apk)
+
 Current version: **1.2**
 
 ## Features
