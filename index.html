@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="ivory">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#7C2D3A">
+  <meta name="description" content="Personal offline-first literary dictionary, Emotion Ladders studio, Reverse Mood Lookup, and Magoosh-style vocabulary trainer.">
+  <title>Lexicon — Literary Dictionary &amp; Vocabulary Studio</title>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Lexicon">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="./icons/icon-maskable-512.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header & Desktop Navigation -->
+    <header class="app-header">
+      <div class="header-inner">
+        <a href="#dictionary" class="brand" id="brand-home" aria-label="Lexicon Home">
+          <span class="brand-mark" aria-hidden="true">L</span>
+          <div class="brand-copy">
+            <span class="brand-title">Lexicon</span>
+            <span class="brand-subtitle" id="header-word-count">Literary Dictionary &amp; Studio</span>
+          </div>
+        </a>
+
+        <nav class="primary-nav" aria-label="Main navigation">
+          <button class="nav-btn active" data-view="dictionary" aria-current="page">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </span>
+            <span>Dictionary</span>
+          </button>
+          <button class="nav-btn" data-view="ladders">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="21"/><line x1="18" y1="3" x2="18" y2="21"/><line x1="6" y1="7" x2="18" y2="7"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="6" y1="17" x2="18" y2="17"/></svg>
+            </span>
+            <span>Emotion Ladders</span>
+          </button>
+          <button class="nav-btn" data-view="reverse">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            </span>
+            <span>Reverse Lookup</span>
+          </button>
+          <button class="nav-btn" data-view="quiz">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </span>
+            <span>Quiz Trainer</span>
+          </button>
+          <button class="nav-btn" data-view="settings">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </span>
+            <span>Settings</span>
+          </button>
+        </nav>
+
+        <div class="header-status" style="display:flex;align-items:center;gap:0.5rem;">
+          <button type="button" class="primary-outline-btn" id="pwa-install-btn" hidden style="padding:0.3rem 0.7rem;font-size:0.78rem;">Install App</button>
+          <span class="offline-pill" id="offline-indicator" title="Offline cache status">
+            <span class="status-dot"></span>
+            <span id="offline-indicator-text">Ready</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Loading Overlay -->
+    <div class="loading-screen" id="loading-screen" role="status" aria-live="polite">
+      <div class="loading-card">
+        <div class="loading-mark">L</div>
+        <p class="loading-title">Opening Lexicon…</p>
+        <p class="loading-sub">Loading offline literary database</p>
+      </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="main-content" id="main-content" hidden>
+      <!-- ================================================================
+           VIEW 1: OFFLINE DICTIONARY & SEARCH
+           ================================================================ -->
+      <section class="view active" id="view-dictionary" aria-label="Offline Dictionary">
+        <div class="dict-toolbar">
+          <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input
+              type="search"
+              id="dict-search"
+              class="search-input"
+              placeholder="Search 1,749 words, meanings, or shades…"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Search vocabulary"
+            >
+            <button type="button" class="search-clear" id="dict-search-clear" hidden aria-label="Clear search">&times;</button>
+          </div>
+
+          <div class="quick-filter-row" id="dict-quick-filters" role="group" aria-label="Quick dictionary filters">
+            <button type="button" class="pill-btn active" data-qfilter="all">All</button>
+            <button type="button" class="pill-btn" data-qfilter="dickens">Dickens Quotes</button>
+            <button type="button" class="pill-btn" data-qfilter="mood">Mood-Tagged</button>
+            <button type="button" class="pill-btn" data-qfilter="Basic">Basic</button>
+            <button type="button" class="pill-btn" data-qfilter="Common">Common</button>
+            <button type="button" class="pill-btn" data-qfilter="Advanced">Advanced</button>
+            <button type="button" class="pill-btn" data-qfilter="Mastered">Mastered</button>
+          </div>
+
+          <div class="alpha-strip" id="alpha-strip" aria-label="Filter by initial letter"></div>
+        </div>
+
+        <div class="dict-layout" id="dict-layout">
+          <aside class="dict-list-pane" aria-label="Word list">
+            <div class="pane-meta">
+              <span id="dict-result-count">0 words</span>
+              <button type="button" class="text-link-btn" id="dict-random-btn">Random word</button>
+            </div>
+            <div class="word-list" id="dict-word-list" role="listbox" aria-label="Matching words"></div>
+          </aside>
+
+          <article class="dict-detail-pane" id="dict-detail-pane" aria-live="polite">
+            <div class="detail-nav-bar" id="detail-nav-bar" hidden>
+              <button type="button" class="ghost-btn" id="detail-back-btn">&larr; Back</button>
+              <span class="detail-trail" id="detail-trail"></span>
+            </div>
+            <div id="word-card-container"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           VIEW 2: EMOTION LADDERS (MOOD & INTENSITY STUDIO)
+           ================================================================ -->
+      <section class="view" id="view-ladders" aria-label="Emotion Ladders Studio">
+        <div class="view-intro">
+          <div>
+            <h1 class="view-heading">Emotion Ladders</h1>
+            <p class="view-subheading">Compare 774 mood-tagged words side by side from faint (1) to extreme (5).</p>
+          </div>
+          <button type="button" class="primary-outline-btn" id="ladder-quiz-family-btn">Quiz This Family &rarr;</button>
+        </div>
+
+        <div class="ladders-stage-full">
+          <div class="family-picker-wrap" id="family-picker-wrap">
+            <button type="button" class="family-picker-trigger" id="ladder-family-trigger" aria-expanded="false" aria-controls="ladder-family-dropdown">
+              <div class="fpt-copy">
+                <span class="fpt-eyebrow">Emotion Family (Tap to choose)</span>
+                <span class="fpt-title" id="ladder-active-family">Anger &amp; Hostility</span>
+                <span class="fpt-meta" id="ladder-family-stats"></span>
+              </div>
+              <span class="fpt-chevron" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </button>
+            <div class="family-dropdown" id="ladder-family-dropdown" hidden role="listbox" aria-label="Choose an Emotion Family">
+              <div class="family-dropdown-list" id="ladder-family-list"></div>
+            </div>
+          </div>
+
+          <div class="ladder-stage">
+            <div class="ladder-controls-card">
+              <div class="ladder-intensity-bar">
+                <div class="subfilter-group" style="width:100%;justify-content:space-between;">
+                  <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+                    <span class="subfilter-label">Intensity</span>
+                    <div class="pill-group" id="ladder-intensity-pills">
+                      <button type="button" class="pill-btn active" data-val="0">All (1–5)</button>
+                      <button type="button" class="pill-btn" data-val="1">1 · Faint</button>
+                      <button type="button" class="pill-btn" data-val="2">2 · Mild</button>
+                      <button type="button" class="pill-btn" data-val="3">3 · Clear</button>
+                      <button type="button" class="pill-btn" data-val="4">4 · Intense</button>
+                      <button type="button" class="pill-btn" data-val="5">5 · Extreme</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="subfilter-groups">
+                <div class="subfilter-group">
+                  <span class="subfilter-label">Energy</span>
+                  <div class="pill-group" id="ladder-energy-pills">
+                    <button type="button" class="pill-btn active" data-val="">All</button>
+                    <button type="button" class="pill-btn" data-val="Low">Low (inward)</button>
+                    <button type="button" class="pill-btn" data-val="High">High (outward)</button>
+                  </div>
+                </div>
+
+                <div class="subfilter-group">
+                  <span class="subfilter-label">Duration</span>
+                  <div class="pill-group" id="ladder-duration-pills">
+                    <button type="button" class="pill-btn active" data-val="">All</button>
+                    <button type="button" class="pill-btn" data-val="Moment">Moment</button>
+                    <button type="button" class="pill-btn" data-val="State / mood">State / mood</button>
+                    <button type="button" class="pill-btn" data-val="Trait">Trait</button>
+                  </div>
+                </div>
+
+                <div class="subfilter-group">
+                  <span class="subfilter-label">Register</span>
+                  <div class="pill-group" id="ladder-register-pills">
+                    <button type="button" class="pill-btn active" data-val="">All</button>
+                    <button type="button" class="pill-btn" data-val="Literary">Literary</button>
+                    <button type="button" class="pill-btn" data-val="Formal">Formal</button>
+                    <button type="button" class="pill-btn" data-val="Neutral">Neutral</button>
+                    <button type="button" class="pill-btn" data-val="Informal">Informal</button>
+                    <button type="button" class="pill-btn" data-val="Archaic">Archaic</button>
+                    <button type="button" class="pill-btn" data-val="Technical">Technical</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ladder-rungs" id="ladder-rungs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           VIEW 3: REVERSE MOOD LOOKUP (MULTI-ATTRIBUTE FILTER)
+           ================================================================ -->
+      <section class="view" id="view-reverse" aria-label="Reverse Mood Lookup">
+        <div class="view-intro">
+          <div>
+            <h1 class="view-heading">Reverse Mood Lookup</h1>
+            <p class="view-subheading">Combine theme, application, tone, register, difficulty, and intensity to pinpoint the exact word.</p>
+          </div>
+          <button type="button" class="ghost-btn" id="rev-reset-btn">Reset Filters</button>
+        </div>
+
+        <div class="filter-panel">
+          <div class="filter-grid">
+            <div class="filter-field">
+              <label for="rev-theme">Theme</label>
+              <select id="rev-theme"><option value="">All Themes</option></select>
+            </div>
+            <div class="filter-field">
+              <label for="rev-application">Application</label>
+              <select id="rev-application">
+                <option value="">All Applications</option>
+                <option value="Person">Person</option>
+                <option value="Idea">Idea</option>
+                <option value="Object">Object</option>
+                <option value="Feeling">Feeling</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label for="rev-tone">Tone</label>
+              <select id="rev-tone">
+                <option value="">All Tones</option>
+                <option value="Positive">Positive</option>
+                <option value="Negative">Negative</option>
+                <option value="Neutral">Neutral</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label for="rev-register">Register</label>
+              <select id="rev-register">
+                <option value="">All Registers</option>
+                <option value="Literary">Literary</option>
+                <option value="Formal">Formal</option>
+                <option value="Neutral">Neutral</option>
+                <option value="Informal">Informal</option>
+                <option value="Archaic">Archaic</option>
+                <option value="Technical">Technical</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label for="rev-difficulty">Difficulty Level</label>
+              <select id="rev-difficulty">
+                <option value="">All Levels</option>
+                <option value="Basic">Basic</option>
+                <option value="Common">Common</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label for="rev-intensity">Intensity (1–5)</label>
+              <select id="rev-intensity">
+                <option value="">Any Intensity</option>
+                <option value="any-mood">Mood-tagged (1–5)</option>
+                <option value="1">1 — Faint</option>
+                <option value="2">2 — Mild</option>
+                <option value="3">3 — Clear</option>
+                <option value="4">4 — Intense</option>
+                <option value="5">5 — Extreme</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="filter-footer">
+            <div class="filter-count-wrap">
+              <span class="result-count" id="rev-result-count">0 matching words</span>
+              <label class="inline-check">
+                <input type="checkbox" id="rev-dickens-only">
+                <span>Dickens quotes only</span>
+              </label>
+            </div>
+            <div class="sort-wrap">
+              <label for="rev-sort">Sort by</label>
+              <select id="rev-sort">
+                <option value="alpha-asc">Alphabetical (A → Z)</option>
+                <option value="alpha-desc">Alphabetical (Z → A)</option>
+                <option value="diff-asc">Difficulty (Basic → Advanced)</option>
+                <option value="diff-desc">Difficulty (Advanced → Basic)</option>
+                <option value="int-asc">Intensity (1 → 5)</option>
+                <option value="int-desc">Intensity (5 → 1)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="reverse-results-grid" id="rev-results-grid"></div>
+      </section>
+
+      <!-- ================================================================
+           VIEW 4: MULTI-MODE MAGOOSH-STYLE QUIZ ENGINE
+           ================================================================ -->
+      <section class="view" id="view-quiz" aria-label="Quiz Trainer">
+        <!-- Quiz Setup Lobby -->
+        <div id="quiz-lobby">
+          <div class="view-intro">
+            <div>
+              <h1 class="view-heading">Vocabulary Trainer</h1>
+              <p class="view-subheading">Magoosh-style spaced repetition across definitions, intensity ladders, and tone &amp; register.</p>
+            </div>
+          </div>
+
+          <!-- Deck Mastery Overview Bars -->
+          <div class="deck-progress-panel">
+            <div class="deck-progress-header">
+              <h2 class="section-label">Difficulty Deck Mastery</h2>
+              <span class="deck-legend">
+                <span class="legend-item"><i class="dot mastered"></i>Mastered</span>
+                <span class="legend-item"><i class="dot learning"></i>Learning</span>
+                <span class="legend-item"><i class="dot new"></i>New</span>
+              </span>
+            </div>
+            <div class="deck-bars-grid" id="quiz-deck-bars"></div>
+
+            <details class="family-mastery-details">
+              <summary>Emotion Family Progress Bars (16 Families)</summary>
+              <div class="family-bars-grid" id="quiz-family-bars"></div>
+            </details>
+          </div>
+
+          <!-- Mode Picker -->
+          <div class="quiz-setup-card">
+            <h2 class="section-label">1. Select Quiz Mode</h2>
+            <div class="mode-grid" id="quiz-mode-grid" role="radiogroup" aria-label="Quiz mode">
+              <button type="button" class="mode-card active" data-mode="definition" role="radio" aria-checked="true">
+                <span class="mode-tag">Mode 1</span>
+                <h3>Classic 4-Option Definition</h3>
+                <p>Match each word to its exact meaning. Distractors match the Part of Speech and pull from the same Theme or Emotion Family on harder tiers.</p>
+              </button>
+              <button type="button" class="mode-card" data-mode="ladder" role="radio" aria-checked="false">
+                <span class="mode-tag">Mode 2</span>
+                <h3>Intensity Ladder Quiz</h3>
+                <p>Compare 3–4 words from the same Emotion Family: order them from weakest (1) to strongest (5) or pinpoint the most intense term.</p>
+              </button>
+              <button type="button" class="mode-card" data-mode="tone-register" role="radio" aria-checked="false">
+                <span class="mode-tag">Mode 3</span>
+                <h3>Tone &amp; Register Quiz</h3>
+                <p>Sharpen editorial instinct by matching words to their emotional Tone (Positive / Negative / Neutral) or Register (Formal / Literary / Informal / Neutral).</p>
+              </button>
+            </div>
+
+            <h2 class="section-label" style="margin-top: 1.5rem;">2. Configure Deck</h2>
+            <div class="quiz-config-grid">
+              <div class="filter-field">
+                <label for="quiz-difficulty">Difficulty Deck</label>
+                <select id="quiz-difficulty">
+                  <option value="">All Levels (1,749)</option>
+                  <option value="Basic">Basic</option>
+                  <option value="Common">Common</option>
+                  <option value="Advanced">Advanced</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label for="quiz-family">Emotion Family (Optional)</label>
+                <select id="quiz-family">
+                  <option value="">All Families</option>
+                </select>
+              </div>
+              <div class="filter-field" id="quiz-tr-subtype-wrap" hidden>
+                <label for="quiz-tr-subtype">Focus Attribute</label>
+                <select id="quiz-tr-subtype">
+                  <option value="mixed">Mixed (Tone &amp; Register)</option>
+                  <option value="tone">Tone Only</option>
+                  <option value="register">Register Only</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label for="quiz-queue">Study Queue</label>
+                <select id="quiz-queue">
+                  <option value="smart">Smart Review (due words, then new)</option>
+                  <option value="due">Due for Review Only</option>
+                  <option value="unmastered">Unmastered Only</option>
+                  <option value="mastered">Review Mastered</option>
+                  <option value="all">Random Mix</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label for="quiz-length">Session Length</label>
+                <select id="quiz-length">
+                  <option value="10" selected>10 Questions</option>
+                  <option value="15">15 Questions</option>
+                  <option value="25">25 Questions</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="quiz-start-bar">
+              <span class="pool-info" id="quiz-pool-info"></span>
+              <button type="button" class="primary-btn" id="quiz-start-btn">Begin Session &rarr;</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Quiz Runner -->
+        <div id="quiz-runner" hidden>
+          <div class="quiz-top-bar">
+            <button type="button" class="ghost-btn" id="quiz-exit-btn">&larr; Decks</button>
+            <div class="quiz-progress-wrap">
+              <div class="quiz-progress-meta">
+                <span id="quiz-mode-pill" class="badge badge-pos">Definition Quiz</span>
+                <span id="quiz-step-label">1 / 10</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="quiz-progress-fill" style="width: 0%;"></div>
+              </div>
+            </div>
+            <div class="quiz-score-pill" id="quiz-score-pill">0 correct</div>
+          </div>
+
+          <div class="quiz-card" id="quiz-stage-card"></div>
+          <div class="feedback-card" id="quiz-feedback-card" hidden></div>
+        </div>
+
+        <!-- Quiz Summary Screen -->
+        <div id="quiz-summary" hidden></div>
+      </section>
+
+      <!-- ================================================================
+           VIEW 5: SETTINGS & BACKUP
+           ================================================================ -->
+      <section class="view" id="view-settings" aria-label="Settings and Backup">
+        <div class="view-intro">
+          <div>
+            <h1 class="view-heading">Settings &amp; Progress</h1>
+            <p class="view-subheading">Offline storage, spaced repetition preferences, reading theme, and JSON backup.</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <div class="settings-card settings-card-wide" id="add-word-card">
+            <h2 class="settings-title">Add a New Word (Auto-Fill via Wi-Fi)</h2>
+            <p class="setting-desc" style="margin-bottom: 1rem;">Type just the word and tap <strong>Auto-Fill</strong>. Over Wi-Fi, Lexicon fetches its meaning, IPA, part of speech, synonyms, antonyms, and classic/Wiktionary examples, and automatically tags its Theme, Tone, Register, Difficulty, and Emotion Ladder placement. Word cards remain strictly read-only.</p>
+
+            <div class="add-word-bar">
+              <input type="text" id="new-word-input" class="search-input" style="padding-left: 1rem;" placeholder="Enter a new word (e.g. perspicuity, mellifluous, schmaltzy)…" autocomplete="off">
+              <button type="button" class="primary-btn" id="new-word-fetch-btn">Auto-Fill via Wi-Fi</button>
+            </div>
+            <div class="add-word-status" id="add-word-status" hidden></div>
+
+            <div class="add-word-preview" id="add-word-preview" hidden></div>
+
+            <details class="family-mastery-details" style="margin-top: 1rem;">
+              <summary>Optional: Gemini API Key for AI-Refined Mood &amp; Shade Tagging</summary>
+              <p class="setting-desc" style="margin: 0.6rem 0 0.75rem;">Completely optional — stored only on your device. Without a key, Lexicon uses its free built-in Wi-Fi lookup (Wiktionary + Free Dictionary + Datamuse) and local 1,749-word mood classifier.</p>
+              <div class="add-word-bar">
+                <input type="password" id="setting-gemini-key" class="search-input" style="padding-left: 1rem; font-size: 0.88rem;" placeholder="Paste optional Gemini API key…" autocomplete="off">
+                <button type="button" class="ghost-btn" id="save-gemini-key-btn">Save Key</button>
+              </div>
+            </details>
+
+            <div id="custom-words-section" style="margin-top: 1rem;" hidden>
+              <div class="wc-section-title" id="custom-words-title">Added Custom Words (0)</div>
+              <div class="custom-words-list" id="custom-words-list"></div>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h2 class="settings-title">Mastery Overview</h2>
+            <div class="stat-trio" id="settings-mastery-stats"></div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Mastery Streak Threshold</div>
+                <div class="setting-desc">Correct reviews in a row needed to master a word. Only reviews on or after the due date count (1, 3, 7, then 21 days apart).</div>
+              </div>
+              <select id="setting-streak-threshold" class="compact-select">
+                <option value="2">2 in a row</option>
+                <option value="3" selected>3 in a row</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h2 class="settings-title">Reading Appearance</h2>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Paper Theme</div>
+                <div class="setting-desc">Calm, low-glare typography palettes for long reading sessions.</div>
+              </div>
+              <div class="pill-group" id="theme-selector">
+                <button type="button" class="pill-btn active" data-theme="ivory">Ivory</button>
+                <button type="button" class="pill-btn" data-theme="sepia">Sepia</button>
+                <button type="button" class="pill-btn" data-theme="ink">Night Ink</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h2 class="settings-title">Pronunciation Audio</h2>
+            <p class="setting-desc" style="margin-bottom: 0.9rem;">Plays local cached audio files when available and falls back seamlessly to your browser's offline Web Speech API.</p>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Speech Rate</div>
+                <div class="setting-desc" id="setting-rate-label">0.95x (Clear literary pace)</div>
+              </div>
+              <input type="range" id="setting-tts-rate" min="0.7" max="1.25" step="0.05" value="0.95" style="width: 140px;">
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Voice</div>
+                <div class="setting-desc">Offline system voice for TTS fallback.</div>
+              </div>
+              <select id="setting-tts-voice" class="compact-select" style="max-width: 220px;">
+                <option value="">System Default (English)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h2 class="settings-title">Offline Backup &amp; Restore</h2>
+            <p class="setting-desc" style="margin-bottom: 1rem;">All quiz mastery progress is saved locally on this device. Export a JSON snapshot anytime to move or safeguard your progress.</p>
+            <div class="backup-actions">
+              <button type="button" class="primary-btn" id="export-backup-btn">Export Backup (JSON)</button>
+              <label class="primary-outline-btn file-btn">
+                Import Backup (JSON)
+                <input type="file" id="import-backup-input" accept="application/json,.json" hidden>
+              </label>
+            </div>
+            <div class="setting-row danger-row">
+              <div>
+                <div class="setting-label">Reset All Quiz Progress</div>
+                <div class="setting-desc">Clears mastery streaks and returns all 1,749 words to New.</div>
+              </div>
+              <button type="button" class="danger-outline-btn" id="reset-progress-btn">Reset Progress</button>
+            </div>
+          </div>
+
+          <div class="settings-card settings-card-wide">
+            <h2 class="settings-title">Offline Cache &amp; Dataset</h2>
+            <div class="dataset-meta-grid" id="settings-dataset-meta"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      <button class="mobile-nav-btn active" data-view="dictionary">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Dictionary</span>
+      </button>
+      <button class="mobile-nav-btn" data-view="ladders">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="21"/><line x1="18" y1="3" x2="18" y2="21"/><line x1="6" y1="7" x2="18" y2="7"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="6" y1="17" x2="18" y2="17"/></svg>
+        <span>Ladders</span>
+      </button>
+      <button class="mobile-nav-btn" data-view="reverse">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        <span>Lookup</span>
+      </button>
+      <button class="mobile-nav-btn" data-view="quiz">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>Quiz</span>
+      </button>
+      <button class="mobile-nav-btn" data-view="settings">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+
+    <!-- Read-Only Word Card Modal (used from Ladders & Reverse Lookup) -->
+    <div class="modal-backdrop" id="word-modal" hidden role="dialog" aria-modal="true" aria-label="Word Details">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-nav-left">
+            <button type="button" class="ghost-btn" id="modal-back-btn" hidden>&larr; Previous</button>
+            <button type="button" class="text-link-btn" id="modal-open-dict-btn">Open in Dictionary &rarr;</button>
+          </div>
+          <button type="button" class="icon-close-btn" id="modal-close-btn" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body" id="modal-word-card"></div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
