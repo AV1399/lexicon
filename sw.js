@@ -1,4 +1,4 @@
-const CACHE_NAME = 'literary-lexicon-v7';
+const CACHE_NAME = 'literary-lexicon-v8';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -55,6 +55,8 @@ self.addEventListener('fetch', (event) => {
   // Let external Wi-Fi API requests (Wiktionary, Free Dictionary, Datamuse, Gemini) pass directly to network
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // Always download the Android app fresh instead of keeping an old copy offline
+  if (url.pathname.endsWith('.apk')) return;
 
   event.respondWith(
     caches.match(request).then((cached) => {

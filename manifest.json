@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Lexicon — Literary Dictionary & Vocabulary Studio",
   "short_name": "Lexicon",
-  "description": "Offline-first personal literary dictionary, Emotion Ladders studio, Reverse Mood Lookup, and Magoosh-style vocabulary trainer.",
+  "description": "Offline-first personal literary dictionary, Emotion Ladders studio, Reverse Mood Lookup, and vocabulary trainer.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

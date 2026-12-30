@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Lexicon — Offline-First Literary Dictionary & Magoosh-Style Trainer
+   Lexicon — Offline-First Literary Dictionary & Vocabulary Trainer
    Zero external runtime dependencies. Strictly read-only word cards.
    ========================================================================== */
 
@@ -104,6 +104,7 @@
     // Modal state (from Ladders / Reverse Lookup)
     modalHistory: [],
     modalWordId: null,
+    modalOpener: null,
 
     // Emotion Ladders state
     ladderFamily: 'Anger & Hostility',
@@ -150,14 +151,14 @@
   }
 
   let toastTimer = null;
-  function showToast(msg) {
+  function showToast(msg, ms = 2800) {
     const el = $('#toast');
     el.textContent = msg;
     el.hidden = false;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       el.hidden = true;
-    }, 2800);
+    }, ms);
   }
 
   function shuffle(arr) {
@@ -587,6 +588,12 @@
     const examplesHTML = (entry.examples && entry.examples.length)
       ? entry.examples
           .map((ex) => {
+            if (ex.isOriginal) {
+              return `<blockquote class="example-quote">
+              <p class="example-text">${highlightWordInSentence(ex.text, entry.Word)}</p>
+              <footer class="example-attrib">Example sentence written for Lexicon</footer>
+            </blockquote>`;
+            }
             const isD = Boolean(ex.isDickens);
             const attrib = isD
               ? `<span class="dickens-tag">Charles Dickens</span> <em>${esc(ex.book || 'Selected Works')}</em>`
@@ -656,7 +663,7 @@
         ${ladderBanner}
 
         <section class="wc-section">
-          <h2 class="wc-section-title">Literary &amp; Classic Examples (${(entry.examples || []).length})</h2>
+          <h2 class="wc-section-title">${(entry.examples || []).some((ex) => !ex.isOriginal) ? 'Literary &amp; Classic Examples' : 'Example'} (${(entry.examples || []).length})</h2>
           <div class="examples-list">${examplesHTML}</div>
         </section>
 
@@ -1106,7 +1113,7 @@
   }
 
   // ------------------------------------------------------------------------
-  // VIEW 4: Multi-Mode Magoosh-Style Quiz Engine
+  // VIEW 4: Multi-Mode Quiz Engine
   // ------------------------------------------------------------------------
 
   function renderQuizMasteryBars() {
@@ -1199,7 +1206,7 @@
       startBtn.disabled = eligibleFams === 0;
     } else {
       const due = pool.filter((w) => isDue(w.id)).length;
-      $('#quiz-pool-info').textContent = `${pool.length.toLocaleString()} words available in this deck · ${due.toLocaleString()} due for review today.`;
+      $('#quiz-pool-info').textContent = `${pool.length.toLocaleString()} ${pool.length === 1 ? 'word' : 'words'} available in this deck · ${due.toLocaleString()} due for review today.`;
       startBtn.disabled = pool.length < 1;
     }
   }
@@ -1650,8 +1657,8 @@
           ${exList
             .map((ex) => `
               <blockquote class="example-quote ${ex.isDickens ? 'is-dickens' : ''}" style="padding:0.7rem 0.95rem;">
-                <p class="example-text" style="font-size:0.94rem;">&ldquo;${highlightWordInSentence(toInnerQuotes(ex.text), w.Word)}&rdquo;</p>
-                <footer class="example-attrib">&mdash; ${ex.isDickens ? `<span class="dickens-tag">Charles Dickens</span> <em>${esc(ex.book)}</em>` : esc(ex.source)}</footer>
+                <p class="example-text" style="font-size:0.94rem;">${ex.isOriginal ? highlightWordInSentence(ex.text, w.Word) : `&ldquo;${highlightWordInSentence(toInnerQuotes(ex.text), w.Word)}&rdquo;`}</p>
+                <footer class="example-attrib">${ex.isOriginal ? 'Example sentence written for Lexicon' : ex.isDickens ? `&mdash; <span class="dickens-tag">Charles Dickens</span> <em>${esc(ex.book)}</em>` : `&mdash; ${esc(ex.source)}`}</footer>
               </blockquote>
             `)
             .join('')}
@@ -1798,7 +1805,6 @@
     const moodTotal = state.words.filter((w) => w['Emotion Family']).length;
     const ipaTotal = state.words.filter((w) => w.ipa).length;
     const twoExTotal = state.words.filter((w) => (w.examples || []).length >= 2).length;
-    const audioTotal = state.words.filter((w) => w.audio).length;
 
     $('#settings-dataset-meta').innerHTML = `
       <div class="stat-box"><div class="stat-num">${state.words.length.toLocaleString()}</div><div class="stat-lbl">Total Words</div></div>
@@ -1806,7 +1812,6 @@
       <div class="stat-box"><div class="stat-num">${dickensTotal.toLocaleString()}</div><div class="stat-lbl">Dickens Quotes</div></div>
       <div class="stat-box"><div class="stat-num">${ipaTotal.toLocaleString()}</div><div class="stat-lbl">IPA Phonetics</div></div>
       <div class="stat-box"><div class="stat-num">${twoExTotal.toLocaleString()}</div><div class="stat-lbl">&ge; 2 Examples</div></div>
-      <div class="stat-box"><div class="stat-num">${audioTotal.toLocaleString()}</div><div class="stat-lbl">Local Audio + TTS</div></div>
     `;
   }
 
@@ -2678,9 +2683,11 @@
     $('#modal-word-card').innerHTML = renderWordCardHTML(entry, 'modal');
     if ($('#word-modal').hidden) {
       history.pushState({ view: state.activeView, modal: true }, '', `#${state.activeView}`);
+      state.modalOpener = document.activeElement;
     }
     $('#modal-back-btn').hidden = state.modalHistory.length === 0;
     $('#word-modal').hidden = false;
+    $('#modal-close-btn').focus({ preventScroll: true });
     document.body.style.overflow = 'hidden';
   }
 
@@ -2691,6 +2698,8 @@
     document.body.style.overflow = '';
     state.modalWordId = null;
     state.modalHistory = [];
+    if (state.modalOpener && state.modalOpener.isConnected) state.modalOpener.focus({ preventScroll: true });
+    state.modalOpener = null;
     if (mode !== 'keep-history' && history.state && history.state.modal) history.back();
   }
 
@@ -3162,6 +3171,10 @@
 
     // Register Service Worker for full offline PWA support
     if ('serviceWorker' in navigator) {
+      const wasControlled = Boolean(navigator.serviceWorker.controller);
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (wasControlled) showToast('Lexicon has been updated. Reload to see the latest version.', 8000);
+      });
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 

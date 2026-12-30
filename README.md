@@ -24,4 +24,10 @@ Current version: **1.2**
 - The Dickens filter finds all 715 words with a Dickens quotation
 - Invalid backups are rejected, and importing asks before replacing progress
 - The browser's Back button moves between sections, and reloading keeps your place
+- Replaced modern quotations with older published works, and added quotes or example sentences for words that had none
+- Added credits, and a notice when an updated version is ready
 - Fixed doubled quotation marks and a word card that stuck on "No matching words"
+
+## Credits
+
+Quotations come from older published works, mostly from [Project Gutenberg](https://www.gutenberg.org/) and [Standard Ebooks](https://standardebooks.org/), and from US State of the Union addresses. Pronunciations are adapted from [Wiktionary](https://en.wiktionary.org/) contributors under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
