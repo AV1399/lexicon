@@ -1,4 +1,4 @@
-const CACHE_NAME = 'literary-lexicon-v8';
+const CACHE_NAME = 'literary-lexicon-v9';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -58,12 +58,14 @@ self.addEventListener('fetch', (event) => {
   // Always download the Android app fresh instead of keeping an old copy offline
   if (url.pathname.endsWith('.apk')) return;
 
+  // Links such as ./?lookup=word all open the same page
+  const isPage = request.mode === 'navigate';
   event.respondWith(
-    caches.match(request).then((cached) => {
+    caches.match(request, { ignoreSearch: isPage }).then((cached) => {
       if (cached) return cached;
       return fetch(request)
         .then((response) => {
-          if (response && response.status === 200 && response.type === 'basic') {
+          if (!isPage && response && response.status === 200 && response.type === 'basic') {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           }

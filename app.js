@@ -99,6 +99,10 @@
     dictRenderLimit: 80,
     selectedWordId: null,
     cardIsEmpty: false,
+    formIndex: null,
+    lookupMode: false,
+    lookupTerm: '',
+    lookupEntry: null,
     dictHistory: [],
 
     // Modal state (from Ladders / Reverse Lookup)
@@ -246,6 +250,7 @@
       _synLower: (w.Synonyms || '').toLowerCase(),
     }));
 
+    state.formIndex = null;
     state.byId = new Map();
     state.byWordLower = new Map();
     for (const w of state.words) {
@@ -843,7 +848,16 @@
     listEl.innerHTML = html;
   }
 
-  function selectDictionaryWord(id, pushHistory = true, openMobileDetail = true) {
+  function openMobileDetail() {
+    if (window.innerWidth > 920) return;
+    if (!$('#dict-layout').classList.contains('mobile-detail-open')) {
+      $('#dict-layout').classList.add('mobile-detail-open');
+      history.pushState({ view: 'dictionary', detail: true }, '', '#dictionary');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function selectDictionaryWord(id, pushHistory = true, showDetail = true) {
     const entry = state.byId.get(id);
     if (!entry) return;
     if (pushHistory && state.selectedWordId && state.selectedWordId !== id) {
@@ -869,13 +883,7 @@
     // Back bar (mobile detail OR synonym jump history)
     const navBar = $('#detail-nav-bar');
     const isMobile = window.innerWidth <= 920;
-    if (openMobileDetail && isMobile) {
-      if (!$('#dict-layout').classList.contains('mobile-detail-open')) {
-        $('#dict-layout').classList.add('mobile-detail-open');
-        history.pushState({ view: 'dictionary', detail: true }, '', '#dictionary');
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    if (showDetail) openMobileDetail();
     if (state.dictHistory.length > 0 || (isMobile && $('#dict-layout').classList.contains('mobile-detail-open'))) {
       navBar.hidden = false;
       const lastPrev = state.dictHistory.length ? state.byId.get(state.dictHistory[state.dictHistory.length - 1]) : null;
@@ -887,7 +895,206 @@
     }
   }
 
+  // ------------------------------------------------------------------------
+  // Look up a word sent by another app (Moon+ Reader, text selection, Share) or by ?lookup= in the URL
+  // ------------------------------------------------------------------------
+  function verbForms(w) {
+    if (/[^aeiou]y$/.test(w)) return [`${w.slice(0, -1)}ies`, `${w.slice(0, -1)}ied`, `${w}ing`];
+    if (/ie$/.test(w)) return [`${w}s`, `${w}d`, `${w.slice(0, -2)}ying`];
+    if (/e$/.test(w)) return [`${w}s`, `${w}d`, `${w.slice(0, -1)}ing`, `${w}ing`];
+    const forms = [`${w}${/(?:s|x|z|ch|sh|o)$/.test(w) ? 'es' : 's'}`, `${w}ed`, `${w}ing`];
+    if (/[^aeiou][aeiou][bcdfgklmnprtvz]$/.test(w)) {
+      const last = w.slice(-1) === 'c' ? 'k' : w.slice(-1);
+      forms.push(`${w}${last}ed`, `${w}${last}ing`);
+    }
+    return forms;
+  }
+
+  function nounForms(w) {
+    if (/[^aeiou]y$/.test(w)) return [`${w.slice(0, -1)}ies`];
+    if (/sis$/.test(w)) return [`${w.slice(0, -2)}es`];
+    return [`${w}${/(?:s|x|z|ch|sh)$/.test(w) ? 'es' : 's'}`];
+  }
+
+  function adjectiveForms(w) {
+    const stem = /[^aeiou]y$/.test(w) ? `${w.slice(0, -1)}i` : w;
+    const adverb = /ic$/.test(w) ? `${w}ally` : /[^aeiou]le$/.test(w) ? `${w.slice(0, -1)}y` : /ll$/.test(w) ? `${w}y` : `${stem}ly`;
+    const base = stem.replace(/e$/, '');
+    return [adverb, `${stem}ness`, `${base}er`, `${base}est`];
+  }
+
+  function wordFormIndex() {
+    if (state.formIndex) return state.formIndex;
+    const index = new Map();
+    for (const w of state.words) {
+      const pos = w['Part of Speech'];
+      const forms = pos === 'Verb' ? verbForms(w._wLower) : pos === 'Noun' ? nounForms(w._wLower) : pos === 'Adjective' ? adjectiveForms(w._wLower) : [];
+      for (const f of forms) {
+        if (!index.has(f)) index.set(f, []);
+        index.get(f).push(w);
+      }
+    }
+    state.formIndex = index;
+    return index;
+  }
+
+  function findLexiconEntries(term) {
+    const t = term.toLowerCase();
+    const plain = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const american = plain
+      .replace(/is(e|es|ed|ing|ation|ations)$/, 'iz$1')
+      .replace(/our(s|ed|ing|ful|less|able)?$/, 'or$1');
+    const spellings = [...new Set([t, plain, american])];
+    for (const s of spellings) {
+      const hit = state.byWordLower.get(s) || wordFormIndex().get(s);
+      if (hit) return hit;
+    }
+    // Some entries are themselves verb forms, e.g. "cosset" should find Cosseted
+    if (plain.length >= 4) {
+      for (const f of verbForms(plain).filter((x) => !x.endsWith('s'))) {
+        const hit = state.byWordLower.get(f);
+        if (hit) return hit;
+      }
+    }
+    return [];
+  }
+
+  function lookupChips(entries) {
+    return entries
+      .map((w) => `<button type="button" class="rel-chip clickable" data-lookup-id="${esc(w.id)}">${esc(w.Word)} <em>${esc(w['Part of Speech'])}</em></button>`)
+      .join('');
+  }
+
+  function performLookup(rawText) {
+    const text = String(rawText || '').replace(/\s+/g, ' ').trim().slice(0, 400);
+    if (!text) return;
+    if (!$('#word-modal').hidden) closeWordModal('keep-history');
+    if (state.activeView !== 'dictionary') switchView('dictionary');
+    state.dictHistory = [];
+
+    const tokens = (text.match(/\p{L}[\p{L}\p{M}]*(?:[-'’]\p{L}[\p{L}\p{M}]*)*/gu) || []).map((t) => t.replace(/['’]s$/i, ''));
+    const term = tokens.join(' ');
+    let found = findLexiconEntries(term);
+    if (!found.length && tokens.length > 1) {
+      found = tokens.flatMap((t) => findLexiconEntries(t));
+    }
+    found = [...new Map(found.map((w) => [w.id, w])).values()].slice(0, 12);
+
+    if (!found.length) {
+      renderLookupMiss(tokens.length && tokens.length <= 3 ? term : '', text);
+      return;
+    }
+
+    const first = found[0];
+    // Other entries for the same word are already linked on its card
+    const others = found.filter((w) => w._wLower !== first._wLower);
+    selectDictionaryWord(first.id, false, true);
+    const exact = first._wLower === term.toLowerCase();
+    if (!exact || others.length) {
+      const shown = text.length > 60 ? `${text.slice(0, 60)}…` : text;
+      $('#word-card-container').insertAdjacentHTML('afterbegin', `
+        <div class="lookup-note">
+          ${exact ? '' : `<span>You looked up &ldquo;${esc(shown)}&rdquo;</span>`}
+          ${others.length ? `<span>Also in Lexicon:</span>${lookupChips(others)}` : ''}
+        </div>
+      `);
+    }
+  }
+
+  function renderLookupMiss(term, text) {
+    const shown = term || (text.length > 60 ? `${text.slice(0, 60)}…` : text);
+    const near = term && !term.includes(' ')
+      ? state.words
+        .map((w) => ({ w, sc: scoreFuzzyMatch(w, term.toLowerCase()) }))
+        .filter((x) => x.sc >= 180)
+        .sort((a, b) => b.sc - a.sc)
+        .slice(0, 4)
+        .map((x) => x.w)
+      : [];
+    state.cardIsEmpty = true;
+    state.lookupTerm = term;
+    $('#word-card-container').innerHTML = `
+      <div class="empty-state">
+        <h3>&ldquo;${esc(shown)}&rdquo; is not in Lexicon</h3>
+        ${term ? `<p>You can look it up online and add it to your words.</p>
+        <button type="button" class="primary-btn" id="lookup-online-btn">Look It Up Online</button>` : '<p>Select a single word to look it up.</p>'}
+        <p class="lookup-status" id="lookup-status" role="status"></p>
+        ${near.length ? `<div class="lookup-near"><span>Similar spelling:</span>${lookupChips(near)}</div>` : ''}
+      </div>
+    `;
+    openMobileDetail();
+    const navBar = $('#detail-nav-bar');
+    navBar.hidden = window.innerWidth > 920;
+    $('#detail-back-btn').innerHTML = '&larr; Word List';
+    $('#detail-trail').textContent = '';
+  }
+
+  async function lookUpOnline() {
+    const term = state.lookupTerm;
+    const btn = $('#lookup-online-btn');
+    if (!term || !btn) return;
+    btn.disabled = true;
+    btn.textContent = 'Looking It Up…';
+    $('#lookup-status').textContent = '';
+    try {
+      const { entry } = await fetchWordEntourage(term);
+      if (!btn.isConnected || state.lookupTerm !== term) return;
+      state.lookupEntry = entry;
+      $('#word-card-container').innerHTML = `
+        <div class="lookup-note">
+          <span>Found online, not saved yet</span>
+          <button type="button" class="primary-btn" id="lookup-add-btn">Add to Lexicon</button>
+        </div>
+        ${renderWordCardHTML({ ...entry, ...prepareExamples(entry) }, 'dict')}
+      `;
+    } catch (err) {
+      if (!btn.isConnected) return;
+      btn.disabled = false;
+      btn.textContent = 'Try Again';
+      $('#lookup-status').textContent = navigator.onLine === false
+        ? 'You are offline. Connect to the internet and try again.'
+        : `Could not find "${term}" online. Check the spelling or your connection.`;
+    }
+  }
+
+  function addLookupEntry() {
+    const entry = state.lookupEntry;
+    if (!entry) return;
+    state.lookupEntry = null;
+    refreshSharedData();
+    state.customWords.push(entry);
+    saveCustomWords();
+    rebuildWordIndex();
+    applyDictionaryFilters();
+    renderQuizMasteryBars();
+    selectDictionaryWord(entry.id, false, true);
+    showToast(`Added "${entry.Word}" to Lexicon!`);
+  }
+
+  // The app can be open twice (e.g. normally and from a reader), so pick up what the other copy saved
+  function refreshSharedData() {
+    if (!state.baseWords.length) return;
+    try {
+      const progress = JSON.parse(localStorage.getItem(STORAGE_PROGRESS_KEY) || '{}');
+      if (isPlainObject(progress)) state.progress = progress;
+      const custom = JSON.parse(localStorage.getItem(STORAGE_CUSTOM_WORDS_KEY) || '[]');
+      if (Array.isArray(custom) && JSON.stringify(custom) !== JSON.stringify(state.customWords)) {
+        state.customWords = custom;
+        rebuildWordIndex();
+        applyDictionaryFilters();
+        if (state.activeView === 'settings') renderSettingsView();
+      }
+    } catch (_) {}
+  }
+
+  // While a word from another app is open, phones hide the search tools to leave room for the card
+  function setLookupMode(on) {
+    state.lookupMode = on;
+    document.body.classList.toggle('lookup-mode', on);
+  }
+
   function closeMobileDetail(fromHistory) {
+    setLookupMode(false);
     $('#dict-layout').classList.remove('mobile-detail-open');
     $('#detail-nav-bar').hidden = true;
     state.dictHistory = [];
@@ -2730,6 +2937,7 @@
   }
 
   function showView(viewName) {
+    if (viewName !== 'dictionary') setLookupMode(false);
     state.activeView = viewName;
     $$('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${viewName}`));
     $$('.nav-btn, .mobile-nav-btn').forEach((b) => {
@@ -2818,6 +3026,18 @@
         selectDictionaryWord(item.dataset.selectWord, window.innerWidth > 920, true);
       }
     });
+
+    $('#word-card-container').addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-lookup-id]');
+      if (chip) selectDictionaryWord(chip.dataset.lookupId, !state.cardIsEmpty, true);
+      else if (e.target.closest('#lookup-online-btn')) lookUpOnline();
+      else if (e.target.closest('#lookup-add-btn')) addLookupEntry();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') refreshSharedData();
+    });
+    window.addEventListener('storage', refreshSharedData);
 
     $('#detail-back-btn').addEventListener('click', () => {
       if (state.dictHistory.length > 0) {
@@ -3223,9 +3443,15 @@
 
       // Reopen the section in the address bar, e.g. after a reload
       const startView = viewFromHash();
-      history.replaceState({ view: startView }, '', `#${startView}`);
+      const lookupText = new URLSearchParams(location.search).get('lookup');
+      history.replaceState({ view: lookupText ? 'dictionary' : startView }, '', `${location.pathname}#${lookupText ? 'dictionary' : startView}`);
       window.addEventListener('popstate', handlePopState);
-      if (startView !== 'dictionary') showView(startView);
+      if (lookupText) {
+        setLookupMode(true);
+        performLookup(lookupText);
+      } else if (startView !== 'dictionary') {
+        showView(startView);
+      }
     } catch (err) {
       $('#loading-screen').innerHTML = `
         <div class="loading-card">
@@ -3253,6 +3479,8 @@
         selectDictionaryWord(prevId, false, true);
         return true;
       }
+      // Opened from another app: Back returns to that app
+      if (state.lookupMode) return false;
       if ($('#dict-layout').classList.contains('mobile-detail-open')) {
         closeMobileDetail();
         return true;
@@ -3264,6 +3492,8 @@
     }
     return false;
   };
+
+  window.__lexiconRefresh = refreshSharedData;
 
   document.addEventListener('DOMContentLoaded', init);
 })();

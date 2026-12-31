@@ -4,9 +4,9 @@ An offline-first literary dictionary, Emotion Ladders studio and vocabulary trai
 
 **Open the app:** https://av1399.github.io/lexicon/
 
-**Download for Android (7.0 or later):** [Lexicon-v1.2.apk](https://av1399.github.io/lexicon/download/Lexicon-v1.2.apk)
+**Download for Android (7.0 or later):** [Lexicon-v1.3.apk](https://av1399.github.io/lexicon/download/Lexicon-v1.3.apk)
 
-Current version: **1.2**
+Current version: **1.3**
 
 ## Features
 
@@ -14,7 +14,20 @@ Current version: **1.2**
 - **Emotion Ladders:** compare mood words from faint (1) to extreme (5)
 - **Reverse Lookup:** find a word by theme, tone, register, difficulty or intensity
 - **Quiz Trainer:** definition, intensity, and tone and register quizzes with spaced reviews
+- **Look up while reading:** select a word in Moon+ Reader or most Android apps and open it in Lexicon
 - **Offline use:** install it from your browser; progress stays on your device and can be backed up as JSON
+
+## What's new in 1.3
+
+- The Android app appears in the text selection and Share menus as "Look up in Lexicon"
+- Works as a dictionary for e-readers that use the ColorDict or GoldenDict dictionary intents
+- Finds word forms and British spellings, so "abased" opens *Abase*
+- Words that are not in Lexicon can be looked up online and added in one tap
+- Links such as `https://av1399.github.io/lexicon/?lookup=abase` open a word directly
+
+### Set up Moon+ Reader
+
+Open **Customize dictionary**, tap **Dict.1**, choose **Other Installed Apps**, then **Look up in Lexicon**.
 
 ## What's new in 1.2
 
