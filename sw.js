@@ -1,4 +1,4 @@
-const CACHE_NAME = 'literary-lexicon-v9';
+const CACHE_NAME = 'literary-lexicon-v10';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -15,7 +15,8 @@ const CORE_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(CORE_ASSETS);
+      // Skip the browser's own cache, so an update never saves old files
+      await cache.addAll(CORE_ASSETS.map((url) => new Request(url, { cache: 'reload' })));
       // Pre-cache any local audio files referenced inside data/words.json
       try {
         const res = await cache.match('./data/words.json');
